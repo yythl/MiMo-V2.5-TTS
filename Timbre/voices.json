@@ -1,0 +1,13 @@
+{
+  "voices": [
+    {
+      "id": "68c6ef3f",
+      "name": "text",
+      "audio_file": "68c6ef3f_temp_bf424cd7-b6bf-4b67-83ee-816a3e3aa3b2_ffe54af0-d2c5-4793-b2c8-45c6ab0762c0.wav",
+      "reference_text": "你好啊，这是一个测试音频",
+      "description": "",
+      "created_at": "2026-05-13T01:58:41.122678",
+      "status": "ready"
+    }
+  ]
+}

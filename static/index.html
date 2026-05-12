@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MiMo-V2.5-TTS Studio</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">🎙️ MiMo-V2.5-TTS</div>
+                <div class="balance-section">
+                    <span class="balance-label">状态：</span>
+                    <span id="status" class="balance-value">未配置</span>
+                    <button id="refresh-bg-btn" class="btn-refresh" title="刷新背景">🔄</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="main">
+            <aside class="sidebar">
+                <nav class="nav-menu">
+                    <div class="nav-item active" data-tab="tts">
+                        <span class="nav-icon">🔊</span>
+                        <span>文本转语音</span>
+                    </div>
+                    <div class="nav-item" data-tab="voice-design">
+                        <span class="nav-icon">🎨</span>
+                        <span>音色设计</span>
+                    </div>
+                    <div class="nav-item" data-tab="voices">
+                        <span class="nav-icon">📋</span>
+                        <span>音色管理</span>
+                    </div>
+                    <div class="nav-item" data-tab="settings">
+                        <span class="nav-icon">⚙️</span>
+                        <span>设置</span>
+                    </div>
+                </nav>
+            </aside>
+
+            <section class="content">
+                <div class="content-wrapper">
+                    <div id="tts" class="tab-content">
+                        <div class="card">
+                            <h2 class="card-title">文本转语音合成</h2>
+
+                            <div class="form-group">
+                                <label class="form-label">选择音色</label>
+                                <select id="voice-select" class="form-select">
+                                    <option value="" disabled selected>请选择音色</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">输入文本</label>
+                                <textarea id="text-input" class="form-textarea" placeholder="请输入要转换为语音的文本..."></textarea>
+                                <span id="char-count" class="char-count">0 / 500</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">风格指令（可选）</label>
+                                <input type="text" id="style-input" class="form-input" placeholder="例如：用轻快上扬的语调播报">
+                                <span class="form-help">使用自然语言描述想要的语音风格</span>
+                            </div>
+
+                            <div class="params-grid">
+                                <div class="param-item">
+                                    <label class="param-label">音频格式</label>
+                                    <select id="format-select" class="param-select">
+                                        <option value="wav" selected>WAV</option>
+                                        <option value="mp3">MP3</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button id="generate-btn" class="btn btn-primary">
+                                    <span class="btn-icon">✨</span>
+                                    生成语音
+                                </button>
+                            </div>
+
+                            <div id="result-area" class="result-area hidden">
+                                <h3 class="result-title">生成的音频</h3>
+                                <audio id="audio-player" class="audio-player" controls></audio>
+                                <a id="download-link" class="btn btn-secondary" href="#" download>
+                                    <span class="btn-icon">⬇️</span>
+                                    下载音频
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="voice-design" class="tab-content hidden">
+                        <div class="card">
+                            <h2 class="card-title">音色设计</h2>
+                            <p class="form-help">通过文本描述定制音色，无需提供音频样本</p>
+
+                            <div class="form-group">
+                                <label class="form-label">音色描述</label>
+                                <textarea id="voice-description" class="form-textarea" placeholder="例如：一位温柔的年轻女性，声音丝滑醇厚，带着磁性..."></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">合成文本</label>
+                                <textarea id="design-text" class="form-textarea" placeholder="请输入要转换为语音的文本..."></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">音频格式</label>
+                                <select id="design-format" class="param-select">
+                                    <option value="wav" selected>WAV</option>
+                                    <option value="mp3">MP3</option>
+                                </select>
+                            </div>
+
+                            <div class="form-actions">
+                                <button id="design-generate-btn" class="btn btn-primary">
+                                    <span class="btn-icon">🎨</span>
+                                    生成音色
+                                </button>
+                            </div>
+
+                            <div id="design-result" class="result-area hidden">
+                                <h3 class="result-title">生成的音频</h3>
+                                <audio id="design-audio" class="audio-player" controls></audio>
+                                <a id="design-download" class="btn btn-secondary" href="#" download>
+                                    <span class="btn-icon">⬇️</span>
+                                    下载音频
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="voices" class="tab-content hidden">
+                        <div class="card">
+                            <h2 class="card-title">音色管理</h2>
+
+                            <div class="form-group">
+                                <h3 class="result-title">上传音色</h3>
+                                <div class="form-group">
+                                    <label class="form-label">音色名称</label>
+                                    <input type="text" id="clone-name" class="form-input" placeholder="输入音色名称">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">参考文本</label>
+                                    <input type="text" id="clone-text" class="form-input" placeholder="音频中包含的文字内容">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">音色描述（可选）</label>
+                                    <input type="text" id="clone-desc" class="form-input" placeholder="音色的特点描述">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">音频文件</label>
+                                    <input type="file" id="clone-file" class="form-input" accept="audio/*">
+                                    <span id="file-warning" class="form-warning hidden"></span>
+                                </div>
+                                <button id="upload-btn" class="btn btn-primary">
+                                    <span class="btn-icon">📤</span>
+                                    上传音色
+                                </button>
+                            </div>
+
+                            <div class="result-area">
+                                <h3 class="result-title">我的音色</h3>
+                                <div class="voices-table">
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th>操作</th>
+                                                <th>名称</th>
+                                                <th>参考文本</th>
+                                                <th>状态</th>
+                                                <th>创建时间</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="voices-table-body">
+                                            <tr>
+                                                <td colspan="5" class="table-empty">暂无数据</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="settings" class="tab-content hidden">
+                        <div class="card">
+                            <h2 class="card-title">设置</h2>
+
+                            <div class="form-group">
+                                <label class="form-label">添加新的 API Key</label>
+                                <input type="text" id="api-key-input" class="form-input" placeholder="请输入 MiMo API Key">
+                                <span class="form-help">从 MiMo 平台获取的 API Key</span>
+                            </div>
+
+                            <div class="form-actions">
+                                <button id="save-key-btn" class="btn btn-primary">
+                                    <span class="btn-icon">💾</span>
+                                    验证并保存
+                                </button>
+                            </div>
+
+                            <div class="result-area">
+                                <h3 class="result-title">已保存的 API Key</h3>
+                                <div class="voices-table">
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th>操作</th>
+                                                <th>Key</th>
+                                                <th>状态</th>
+                                                <th>添加时间</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="api-keys-table-body">
+                                            <tr>
+                                                <td colspan="4" class="table-empty">暂无数据</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <div class="footer-content">
+                <p class="footer-text">MiMo-V2.5-TTS Studio © 2024</p>
+            </div>
+        </footer>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
